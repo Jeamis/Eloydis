@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Award,
   Building2,
+  CheckCircle2,
   Clock,
   Handshake,
   HeartHandshake,
@@ -13,7 +14,12 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from '../components/RouterLink';
-import { COMPANY_INFO, COVERED_DEPARTMENTS, DepartmentCoverage } from '../data/catalogue';
+import {
+  CATALOGUE_DATA,
+  COMPANY_INFO,
+  COVERED_DEPARTMENTS,
+  DepartmentCoverage,
+} from '../data/catalogue';
 
 type RegionFilter = 'Toutes' | DepartmentCoverage['region'];
 
@@ -25,6 +31,24 @@ const REGIONS: RegionFilter[] = [
   'Hauts-de-France',
 ];
 
+const MILESTONES = [
+  {
+    tag: '2012 · Fondation',
+    title: 'Création d’Eloydis à Éloyes',
+    text: 'Naissance de l’entreprise familiale dans les Vosges avec l’ambition d’offrir aux artisans des métiers de bouche un approvisionnement fiable et proche.',
+  },
+  {
+    tag: 'Proximité · 21 départements',
+    title: 'Déploiement commercial régional',
+    text: 'Constitution d’une équipe de conseillers sur le terrain couvrant le Grand-Est, la Bourgogne-Franche-Comté, l’Ain, l’Aisne et le Rhône.',
+  },
+  {
+    tag: `Catalogue 2025 · ${CATALOGUE_DATA.meta.categories} gammes`,
+    title: 'Une offre complète pour le laboratoire',
+    text: 'Des boyaux et épices jusqu’aux barquettes scellables, sacs sous vide, coutellerie professionnelle et équipements de vitrine ou de laboratoire.',
+  },
+];
+
 export function CompanyPage() {
   const [selectedRegion, setSelectedRegion] = useState<RegionFilter>('Toutes');
   const [deptSearch, setDeptSearch] = useState('');
@@ -34,10 +58,18 @@ export function CompanyPage() {
     return COVERED_DEPARTMENTS.filter((d) => {
       const regionMatch = selectedRegion === 'Toutes' || d.region === selectedRegion;
       const searchMatch =
-        !q || d.code.includes(q) || d.name.toLowerCase().includes(q) || d.region.toLowerCase().includes(q);
+        !q ||
+        d.code.includes(q) ||
+        d.name.toLowerCase().includes(q) ||
+        d.region.toLowerCase().includes(q);
       return regionMatch && searchMatch;
     });
   }, [selectedRegion, deptSearch]);
+
+  const exactSingleMatch = useMemo(() => {
+    if (deptSearch.trim().length < 2) return null;
+    return filteredDepartments.length === 1 ? filteredDepartments[0] : null;
+  }, [deptSearch, filteredDepartments]);
 
   return (
     <div className="bg-[#F4F1EC]">
@@ -62,20 +94,22 @@ export function CompanyPage() {
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5 text-[#44403C] leading-relaxed">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E85D04]">
+              01 · Notre histoire
+            </p>
             <h2 className="font-serif text-3xl font-bold text-[#1C1917]">
-              Notre histoire depuis 2012 dans les Vosges
+              Une équipe familiale engagée depuis 2012
             </h2>
             <p>
-              Née en 2012 de l&apos;initiative d&apos;une famille attachée au savoir-faire artisanal,
-              Eloydis s&apos;est construite sur une idée simple : apporter aux bouchers, charcutiers
-              et traiteurs un interlocuteur unique, fiable et réactif pour tous leurs besoins hors
-              matière première carnée.
+              Née en 2012 dans les Vosges, Eloydis s&apos;est construite sur une conviction claire :
+              apporter aux bouchers, charcutiers et traiteurs un interlocuteur unique, fiable et
+              réactif pour l&apos;ensemble de leurs fournitures hors matière première carnée.
             </p>
             <p>
-              Depuis notre entrepôt et nos bureaux situés au{' '}
+              Depuis notre plateforme située au{' '}
               <strong className="text-[#1C1917]">{COMPANY_INFO.address}</strong>, notre équipe
-              administrative assure le suivi des commandes, les devis et la préparation des
-              enlèvements, tandis que nos commerciaux accompagnent nos clients directement dans
+              administrative assure les devis, le conseil téléphonique et la préparation des
+              enlèvements, tandis que nos commerciaux visitent régulièrement nos clients dans
               leurs ateliers.
             </p>
             <div className="rounded-2xl border border-[#E7E1D8] bg-white p-5 space-y-2">
@@ -113,11 +147,36 @@ export function CompanyPage() {
             </div>
           </div>
         </div>
+
+        {/* Milestones strip */}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-14">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {MILESTONES.map((step) => (
+              <div
+                key={step.tag}
+                className="rounded-2xl border border-[#E7E1D8] bg-white p-6 space-y-2.5"
+              >
+                <p className="font-mono text-xs font-bold text-[#E85D04]">{step.tag}</p>
+                <h3 className="font-serif text-xl font-bold text-[#1C1917]">{step.title}</h3>
+                <p className="text-sm text-[#57534E] leading-relaxed">{step.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* Commitments recap */}
-      <section className="py-14 bg-white border-y border-[#E7E1D8]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="py-16 bg-white border-y border-[#E7E1D8]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E85D04]">
+              02 · Nos valeurs
+            </p>
+            <h2 className="font-serif text-3xl font-bold text-[#1C1917]">
+              Qualité, service, proximité et confiance
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
               {
@@ -143,7 +202,10 @@ export function CompanyPage() {
             ].map((val) => {
               const Icon = val.icon;
               return (
-                <div key={val.title} className="rounded-2xl bg-[#FAF8F5] border border-[#E7E1D8] p-6 space-y-3">
+                <div
+                  key={val.title}
+                  className="rounded-2xl bg-[#FAF8F5] border border-[#E7E1D8] p-6 space-y-3"
+                >
                   <Icon className="h-6 w-6 text-[#E85D04]" aria-hidden="true" />
                   <h3 className="font-serif text-lg font-bold text-[#1C1917]">{val.title}</h3>
                   <p className="text-sm text-[#57534E] leading-relaxed">{val.text}</p>
@@ -158,8 +220,8 @@ export function CompanyPage() {
       <section className="py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#E85D04]">
-              Pour qui ?
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E85D04]">
+              03 · Pour qui ?
             </p>
             <h2 className="font-serif text-3xl font-bold text-[#1C1917]">
               Des solutions adaptées à chaque profil
@@ -217,8 +279,8 @@ export function CompanyPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#E85D04]">
-                Secteur commercial
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#E85D04]">
+                04 · Secteur commercial
               </p>
               <h2 className="font-serif text-3xl font-bold text-[#1C1917]">
                 Nos 21 départements d&apos;intervention
@@ -229,9 +291,9 @@ export function CompanyPage() {
               </p>
             </div>
 
-            <div className="relative w-full lg:w-72">
+            <div className="relative w-full lg:w-80">
               <label htmlFor="dept-search" className="sr-only">
-                Rechercher un département par numéro ou nom
+                Vérifier un département par numéro ou nom
               </label>
               <Search
                 className="h-4 w-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2"
@@ -242,27 +304,54 @@ export function CompanyPage() {
                 type="search"
                 value={deptSearch}
                 onChange={(e) => setDeptSearch(e.target.value)}
-                placeholder="Ex. 88, Vosges, Moselle..."
+                placeholder="Vérifier votre département (ex. 88, 67, Doubs)..."
                 className="w-full rounded-full border border-[#D6CFC5] bg-[#FAF8F5] pl-10 pr-4 py-2.5 text-sm focus:border-[#E85D04] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {REGIONS.map((region) => (
-              <button
-                key={region}
-                type="button"
-                onClick={() => setSelectedRegion(region)}
-                className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-                  selectedRegion === region
-                    ? 'bg-[#E85D04] text-white'
-                    : 'bg-[#F4F1EC] text-[#1C1917] hover:bg-[#E7E1D8]'
-                }`}
+          {exactSingleMatch && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3 text-sm text-emerald-950">
+                <CheckCircle2 className="h-5 w-5 text-emerald-700 shrink-0" aria-hidden="true" />
+                <span>
+                  Le département{' '}
+                  <strong>
+                    {exactSingleMatch.code} — {exactSingleMatch.name}
+                  </strong>{' '}
+                  ({exactSingleMatch.region}) fait partie de notre secteur commercial direct.
+                </span>
+              </div>
+              <Link
+                to="/devis"
+                className="rounded-full bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-800"
               >
-                {region}
-              </button>
-            ))}
+                Demander un devis
+              </Link>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {REGIONS.map((region) => {
+              const count =
+                region === 'Toutes'
+                  ? COVERED_DEPARTMENTS.length
+                  : COVERED_DEPARTMENTS.filter((d) => d.region === region).length;
+              return (
+                <button
+                  key={region}
+                  type="button"
+                  onClick={() => setSelectedRegion(region)}
+                  className={`rounded-full px-4 py-2 text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+                    selectedRegion === region
+                      ? 'bg-[#E85D04] text-white'
+                      : 'bg-[#F4F1EC] text-[#1C1917] hover:bg-[#E7E1D8]'
+                  }`}
+                >
+                  {region} ({count})
+                </button>
+              );
+            })}
           </div>
 
           {filteredDepartments.length === 0 ? (

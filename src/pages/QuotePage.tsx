@@ -136,17 +136,40 @@ export function QuotePage() {
   return (
     <div className="bg-[#F4F1EC] min-h-screen">
       <section className="bg-[#1C1917] text-white py-12 sm:py-16 border-b border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FDBA74]">
-            Sur mesure · Sans engagement
-          </p>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white">
-            Demande de devis
-          </h1>
-          <p className="text-[#D6D3D1] text-sm sm:text-base max-w-2xl">
-            Aucun prix n&apos;est affiché sur le site : transmettez-nous vos références ou besoins
-            et recevez un chiffrage personnalisé sous 24 h ouvrées.
-          </p>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="space-y-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FDBA74]">
+              Sur mesure · Sans engagement
+            </p>
+            <h1 className="font-serif text-3xl sm:text-5xl font-bold text-white">
+              Demande de devis
+            </h1>
+            <p className="text-[#D6D3D1] text-sm sm:text-base max-w-2xl">
+              Aucun prix n&apos;est affiché sur le site : transmettez-nous vos références ou besoins
+              et recevez un chiffrage personnalisé sous 24 h ouvrées.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-white/10 text-xs sm:text-sm">
+            <div>
+              <span className="font-mono font-bold text-[#FDBA74]">01. Sélection</span>
+              <p className="text-[#D6D3D1] mt-0.5">
+                Ajoutez vos références du catalogue ou saisissez un besoin libre.
+              </p>
+            </div>
+            <div>
+              <span className="font-mono font-bold text-[#FDBA74]">02. Étude à Éloyes</span>
+              <p className="text-[#D6D3D1] mt-0.5">
+                Notre équipe vérifie disponibilités, calibrages et conditions de livraison.
+              </p>
+            </div>
+            <div>
+              <span className="font-mono font-bold text-[#FDBA74]">03. Réponse 24 h ouvrées</span>
+              <p className="text-[#D6D3D1] mt-0.5">
+                Réception de votre devis chiffré par e-mail ou échange téléphonique.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

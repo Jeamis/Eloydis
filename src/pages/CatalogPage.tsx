@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   Check,
+  ClipboardList,
   Download,
   FileText,
   Info,
@@ -192,7 +194,7 @@ function SubcategoryBlock({
             {subcategory.products.map((product, idx) => {
               const colorMat = [product.matiere, product.couleur].filter(Boolean).join(' · ');
               return (
-                <tr key={`${subcategory.id}::${idx}`} className="hover:bg-[#FAF8F5]/70">
+                <tr key={`${subcategory.id}::${idx}`} className="hover:bg-[#FAF8F5]/80">
                   {hasRef && (
                     <td className="py-3 pr-4 font-mono text-xs font-semibold text-[#E85D04] whitespace-nowrap align-top">
                       {product.ref || '—'}
@@ -268,6 +270,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
 
   const [searchInput, setSearchInput] = useState(urlQuery);
   const [selectedSubId, setSelectedSubId] = useState<string>('all');
+  const [localSubFilter, setLocalSubFilter] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
@@ -276,6 +279,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
 
   useEffect(() => {
     setSelectedSubId('all');
+    setLocalSubFilter('');
   }, [categoryId]);
 
   const activeCategory = useMemo(
@@ -290,9 +294,25 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
 
   const visibleSubcategories = useMemo(() => {
     if (!activeCategory) return [];
-    if (selectedSubId === 'all') return activeCategory.subcategories;
-    return activeCategory.subcategories.filter((s) => s.id === selectedSubId);
-  }, [activeCategory, selectedSubId]);
+    let list = activeCategory.subcategories;
+    if (selectedSubId !== 'all') {
+      list = list.filter((s) => s.id === selectedSubId);
+    }
+    const q = localSubFilter.trim().toLowerCase();
+    if (q) {
+      list = list.filter(
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.products.some(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              (p.ref && p.ref.toLowerCase().includes(q)) ||
+              (p.details && p.details.toLowerCase().includes(q))
+          )
+      );
+    }
+    return list;
+  }, [activeCategory, selectedSubId, localSubFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -305,7 +325,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
   };
 
   return (
-    <div className="bg-[#F4F1EC] min-h-screen">
+    <div className="bg-[#F4F1EC] min-h-screen pb-16">
       {/* Catalog Hero Banner */}
       <section className="bg-[#1C1917] text-white py-12 sm:py-16 border-b border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
@@ -345,7 +365,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
             </div>
           </div>
 
-          {/* Search bar */}
+          {/* Global search bar */}
           <form onSubmit={handleSearchSubmit} className="max-w-2xl relative" role="search">
             <label htmlFor="catalog-instant-search" className="sr-only">
               Rechercher une référence, une désignation ou un calibre dans les 1 848 lignes
@@ -360,7 +380,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Rechercher par référence (ex. MELOSSEL-02, SSV-2030, GIE2505-15N) ou mot-clé..."
-              className="w-full rounded-full bg-white text-[#1C1917] placeholder:text-[#78716C] pl-12 pr-24 py-3.5 text-sm sm:text-base shadow-md focus:outline-none focus:ring-2 focus:ring-[#E85D04]"
+              className="w-full rounded-full bg-white text-[#1C1917] placeholder:text-[#78716C] pl-12 pr-28 py-3.5 text-sm sm:text-base shadow-md focus:outline-none focus:ring-2 focus:ring-[#E85D04]"
             />
             {searchInput && (
               <button
@@ -370,7 +390,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                   if (urlQuery) navigate('/produits');
                 }}
                 aria-label="Effacer la recherche"
-                className="absolute right-14 top-1/2 -translate-y-1/2 p-1.5 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
+                className="absolute right-24 top-1/2 -translate-y-1/2 p-1.5 text-[#78716C] hover:text-[#1C1917] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -392,7 +412,6 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
 
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-        {/* Global search results mode */}
         {searchInput.trim().length >= 2 ? (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E7E1D8] pb-4">
@@ -452,7 +471,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                         return (
                           <tr
                             key={`hit::${hit.subcategory.id}::${idx}`}
-                            className="hover:bg-[#FAF8F5]/75"
+                            className="hover:bg-[#FAF8F5]/80"
                           >
                             <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#E85D04] whitespace-nowrap align-top">
                               {hit.product.ref || '—'}
@@ -493,7 +512,6 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
             )}
           </div>
         ) : (
-          /* Two-column Category Explorer + Detail View */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Mobile category switcher */}
             <div className="lg:hidden flex items-center justify-between gap-3">
@@ -523,10 +541,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                 <h2 className="font-serif text-base font-bold text-[#1C1917]">
                   Catégories (2025)
                 </h2>
-                <Link
-                  to="/produits"
-                  className="text-xs font-bold text-[#E85D04] hover:underline"
-                >
+                <Link to="/produits" className="text-xs font-bold text-[#E85D04] hover:underline">
                   Tout voir
                 </Link>
               </div>
@@ -559,7 +574,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
               </nav>
             </aside>
 
-            {/* Right pane: either active category details OR overview of all 24 categories */}
+            {/* Right pane */}
             <div className="lg:col-span-9 space-y-6">
               {!activeCategory ? (
                 <>
@@ -581,17 +596,21 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                         cat.id === 'gamme-fraiche' ||
                         cat.id === 'gamme-bio' ||
                         cat.id === 'machines';
+                      const subPreview = cat.subcategories
+                        .slice(0, 3)
+                        .map((s) => s.name)
+                        .join(' · ');
 
                       return (
                         <Link
                           key={cat.id}
                           to={`/produits/${cat.id}`}
-                          className="group rounded-2xl border border-[#E7E1D8] bg-white p-6 hover:border-[#E85D04] hover:shadow-md transition-all flex flex-col justify-between gap-4"
+                          className="group relative rounded-2xl border border-[#E7E1D8] bg-white p-6 hover:border-[#E85D04] hover:shadow-md transition-all flex flex-col justify-between gap-4 overflow-hidden"
                         >
                           <div className="space-y-2">
                             <div className="flex items-center justify-between gap-2 text-xs text-[#78716C]">
                               <span className="font-mono">Pages {cat.pages}</span>
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 {isSpecialBio && (
                                   <span className="font-bold text-emerald-700">BIO</span>
                                 )}
@@ -606,6 +625,12 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                             <p className="text-sm text-[#57534E] leading-relaxed">
                               {cat.description}
                             </p>
+                            {subPreview && (
+                              <p className="text-xs text-[#78716C] pt-1 line-clamp-2">
+                                {subPreview}
+                                {cat.subcategories.length > 3 ? '…' : ''}
+                              </p>
+                            )}
                           </div>
 
                           <div className="pt-3 border-t border-[#F4F1EC] flex items-center justify-between text-xs">
@@ -622,10 +647,13 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                 </>
               ) : (
                 <>
-                  {/* Breadcrumb + Subcategory filter pills */}
+                  {/* Breadcrumb + In-category search + Subcategory filter pills */}
                   <div className="rounded-2xl border border-[#E7E1D8] bg-white p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <nav aria-label="Fil d'Ariane" className="text-xs text-[#57534E] flex items-center gap-2">
+                      <nav
+                        aria-label="Fil d'Ariane"
+                        className="text-xs text-[#57534E] flex items-center gap-2"
+                      >
                         <Link to="/produits" className="hover:text-[#E85D04] font-bold">
                           Nos produits
                         </Link>
@@ -638,13 +666,29 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                       </span>
                     </div>
 
+                    {activeCategory.subcategories.length > 3 && (
+                      <div className="relative">
+                        <Search
+                          className="h-4 w-4 text-[#78716C] absolute left-3.5 top-1/2 -translate-y-1/2"
+                          aria-hidden="true"
+                        />
+                        <input
+                          type="search"
+                          value={localSubFilter}
+                          onChange={(e) => setLocalSubFilter(e.target.value)}
+                          placeholder={`Filtrer dans ${activeCategory.name} (référence, mot-clé, sous-catégorie)...`}
+                          className="w-full rounded-full border border-[#D6CFC5] bg-[#FAF8F5] pl-10 pr-4 py-2 text-xs sm:text-sm focus:border-[#E85D04] focus:bg-white focus:outline-none"
+                        />
+                      </div>
+                    )}
+
                     {activeCategory.subcategories.length > 1 && (
                       <div className="space-y-2">
                         <label
                           htmlFor="subcat-select"
                           className="block text-xs font-bold uppercase tracking-wider text-[#57534E]"
                         >
-                          Filtrer par sous-catégorie ({activeCategory.subcategories.length})
+                          Sous-catégories ({activeCategory.subcategories.length})
                         </label>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -658,7 +702,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                           >
                             Toutes ({activeCategory.subcategories.length})
                           </button>
-                          {activeCategory.subcategories.slice(0, 14).map((sub) => (
+                          {activeCategory.subcategories.slice(0, 12).map((sub) => (
                             <button
                               key={sub.id}
                               type="button"
@@ -672,7 +716,7 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                               {sub.name}
                             </button>
                           ))}
-                          {activeCategory.subcategories.length > 14 && (
+                          {activeCategory.subcategories.length > 12 && (
                             <select
                               id="subcat-select"
                               aria-label="Choisir une sous-catégorie"
@@ -680,7 +724,9 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                               onChange={(e) => setSelectedSubId(e.target.value)}
                               className="rounded-full border border-[#D6CFC5] bg-white px-3.5 py-1.5 text-xs font-bold text-[#1C1917] focus:border-[#E85D04] focus:outline-none"
                             >
-                              <option value="all">Autres sous-catégories...</option>
+                              <option value="all">
+                                Autres sous-catégories ({activeCategory.subcategories.length})...
+                              </option>
                               {activeCategory.subcategories.map((sub) => (
                                 <option key={sub.id} value={sub.id}>
                                   {sub.name} (p. {sub.page})
@@ -693,22 +739,72 @@ export function CatalogPage({ categoryId }: CatalogPageProps) {
                     )}
                   </div>
 
-                  {/* Render subcategory specification blocks */}
-                  <div className="space-y-6">
-                    {visibleSubcategories.map((sub) => (
-                      <SubcategoryBlock
-                        key={sub.id}
-                        category={activeCategory}
-                        subcategory={sub}
-                      />
-                    ))}
-                  </div>
+                  {visibleSubcategories.length === 0 ? (
+                    <div className="rounded-2xl border border-[#E7E1D8] bg-white p-8 text-center text-sm text-[#57534E]">
+                      Aucun produit ne correspond au filtre dans cette catégorie.{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLocalSubFilter('');
+                          setSelectedSubId('all');
+                        }}
+                        className="font-bold text-[#E85D04] underline cursor-pointer"
+                      >
+                        Réinitialiser
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-6">
+                      {visibleSubcategories.map((sub) => (
+                        <SubcategoryBlock
+                          key={sub.id}
+                          category={activeCategory}
+                          subcategory={sub}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </>
               )}
             </div>
           </div>
         )}
       </div>
+
+      {/* Floating sticky quote selection bar */}
+      {items.length > 0 && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-2xl">
+          <div className="rounded-2xl bg-[#1C1917] text-white px-5 py-3.5 shadow-2xl border border-white/15 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="h-9 w-9 rounded-full bg-[#E85D04] flex items-center justify-center shrink-0">
+                <ClipboardList className="h-4 w-4 text-white" aria-hidden="true" />
+              </div>
+              <div>
+                <p className="text-sm font-bold">
+                  {items.length} référence{items.length > 1 ? 's' : ''} dans votre devis
+                </p>
+                <p className="text-xs text-[#A8A29E]">Réponse chiffrée sous 24 h ouvrées</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openDrawer}
+                className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold text-white hover:bg-white/10 cursor-pointer"
+              >
+                Aperçu
+              </button>
+              <Link
+                to="/devis"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#E85D04] px-4 py-2 text-xs font-bold text-white hover:bg-[#C84D00]"
+              >
+                <span>Finaliser le devis</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   ClipboardList,
   Download,
   Mail,
   MapPin,
   Menu,
   Phone,
+  Plus,
   Search,
   X,
 } from 'lucide-react';
 import { useQuoteSelection } from '../context/QuoteContext';
-import { COMPANY_INFO } from '../data/catalogue';
+import { COMPANY_INFO, searchCatalogue } from '../data/catalogue';
 import { QuoteDrawer } from './QuoteDrawer';
 import { Link, useRouter } from './RouterLink';
 
@@ -39,17 +41,43 @@ const NAV_ITEMS = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { pathname, navigate } = useRouter();
-  const { items, openDrawer } = useQuoteSelection();
+  const { items, openDrawer, addProduct } = useQuoteSelection();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [headerSearch, setHeaderSearch] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const searchBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setSearchFocused(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearchFocused(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  const quickHits = useMemo(() => {
+    if (!searchFocused || headerSearch.trim().length < 2) return [];
+    return searchCatalogue(headerSearch, 6);
+  }, [headerSearch, searchFocused]);
 
   const handleHeaderSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const q = headerSearch.trim();
+    setSearchFocused(false);
     if (!q) {
       navigate('/produits');
       return;
@@ -126,8 +154,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Main sticky header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E7E1D8] shadow-[0_1px_12px_rgba(28,25,23,0.04)]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E7E1D8] shadow-[0_1px_16px_rgba(28,25,23,0.05)]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-[74px] flex items-center justify-between gap-4">
           <Link to="/" className="shrink-0 flex items-center" aria-label="Accueil Eloydis">
             <img
               src="/assets/aistudio/image_7722da52.png"
@@ -158,32 +186,104 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="hidden md:flex items-center gap-3 flex-1 max-w-md justify-end">
-            <form onSubmit={handleHeaderSearch} className="relative flex-1 max-w-xs" role="search">
-              <label htmlFor="header-catalog-search" className="sr-only">
-                Rechercher dans le catalogue
-              </label>
-              <input
-                id="header-catalog-search"
-                type="search"
-                value={headerSearch}
-                onChange={(e) => setHeaderSearch(e.target.value)}
-                placeholder="Référence ou produit..."
-                className="w-full rounded-full border border-[#D6CFC5] bg-[#FAF8F5] pl-3.5 pr-9 py-2 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#E85D04] focus:bg-white focus:outline-none"
-              />
-              <button
-                type="submit"
-                aria-label="Lancer la recherche dans le catalogue"
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-[#57534E] hover:text-[#E85D04] transition-colors"
-              >
-                <Search className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </form>
+            <div ref={searchBoxRef} className="relative flex-1 max-w-xs">
+              <form onSubmit={handleHeaderSearch} className="relative" role="search">
+                <label htmlFor="header-catalog-search" className="sr-only">
+                  Rechercher dans le catalogue
+                </label>
+                <input
+                  id="header-catalog-search"
+                  type="search"
+                  value={headerSearch}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setHeaderSearch(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  placeholder="Référence ou produit..."
+                  className="w-full rounded-full border border-[#D6CFC5] bg-[#FAF8F5] pl-3.5 pr-9 py-2 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#E85D04] focus:bg-white focus:outline-none transition-colors"
+                />
+                <button
+                  type="submit"
+                  aria-label="Lancer la recherche dans le catalogue"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1.5 text-[#57534E] hover:text-[#E85D04] transition-colors cursor-pointer"
+                >
+                  <Search className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </form>
+
+              {searchFocused && headerSearch.trim().length >= 2 && (
+                <div className="absolute right-0 mt-2 w-96 max-w-[90vw] rounded-2xl border border-[#E7E1D8] bg-white shadow-xl overflow-hidden z-50">
+                  {quickHits.length === 0 ? (
+                    <div className="p-4 text-xs text-[#57534E]">
+                      Aucune référence directe trouvée. Appuyez sur Entrée pour rechercher sur tout
+                      le catalogue.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="px-4 py-2.5 bg-[#FAF8F5] border-b border-[#E7E1D8] flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#78716C]">
+                        <span>Accès rapide catalogue</span>
+                        <span>Devis sur demande</span>
+                      </div>
+                      <ul className="divide-y divide-[#F4F1EC] max-h-80 overflow-y-auto">
+                        {quickHits.map((hit, idx) => (
+                          <li
+                            key={`hdr-hit::${hit.subcategory.id}::${idx}`}
+                            className="px-4 py-2.5 hover:bg-[#FAF8F5] flex items-center justify-between gap-3"
+                          >
+                            <Link
+                              to={`/produits/${hit.category.id}?q=${encodeURIComponent(
+                                hit.product.ref || hit.product.name
+                              )}`}
+                              onClick={() => setSearchFocused(false)}
+                              className="min-w-0 flex-1"
+                            >
+                              <div className="flex items-center gap-2">
+                                {hit.product.ref && (
+                                  <span className="font-mono text-[11px] font-bold text-[#E85D04]">
+                                    {hit.product.ref}
+                                  </span>
+                                )}
+                                <span className="text-xs font-bold text-[#1C1917] truncate">
+                                  {hit.product.name}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[#78716C] truncate">
+                                {hit.category.name} · {hit.subcategory.name}
+                              </p>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                addProduct(hit.product, hit.category.name, hit.subcategory.name, '1')
+                              }
+                              aria-label={`Ajouter ${hit.product.name} au devis`}
+                              className="shrink-0 rounded-full border border-[#E85D04]/30 bg-[#FFF3EB] p-1.5 text-[#C84D00] hover:bg-[#E85D04] hover:text-white transition-colors cursor-pointer"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={handleHeaderSearch}
+                        className="w-full px-4 py-2.5 bg-[#FAF8F5] border-t border-[#E7E1D8] text-xs font-bold text-[#E85D04] hover:bg-[#FFF3EB] flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <span>Voir tous les résultats pour « {headerSearch.trim()} »</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
 
             {items.length > 0 ? (
               <button
                 type="button"
                 onClick={openDrawer}
-                className="inline-flex items-center gap-2 rounded-full bg-[#E85D04] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#C84D00] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#E85D04] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#C84D00] transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <ClipboardList className="h-4 w-4" aria-hidden="true" />
                 <span>Devis ({items.length})</span>
@@ -191,7 +291,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ) : (
               <Link
                 to="/devis"
-                className="inline-flex items-center gap-2 rounded-full bg-[#E85D04] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#C84D00] transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-full bg-[#E85D04] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#C84D00] transition-colors whitespace-nowrap shrink-0 shadow-xs"
               >
                 <span>Demander un devis</span>
               </Link>
