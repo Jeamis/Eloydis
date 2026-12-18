@@ -1,0 +1,97 @@
+# Catalogue Eloydis – points à vérifier
+
+## Sous-catégories à contrôler contre le PDF
+- Boucherie > Boyaux – Masses de mouton (p.4)
+- Boucherie > Boyaux – Masses de bœuf (p.5)
+- Boucherie > Boyaux – Droits, gros et tournants de bœuf (p.5)
+- Boucherie > Boyaux – Baudruches de bœuf (p.5)
+- Boucherie > Boyaux – Masses de porc (p.6)
+- Boucherie > Boyaux – Chaudins de porc (p.6)
+- Boucherie > Boyaux – Fuseaux de porc (p.6)
+- Boucherie > Boyaux – Suivants de porc (p.7) : Calibres du catalogue : 45/50 (x3), 48/52, 50/55 (x2), 55/60 (x2), 56/60 ; l'association calibre/référence n'est pas fiable dans l'extraction.
+- Boucherie > Boyaux – Masses de coche (p.7)
+- Boucherie > Épices complètes – Chipolata aromatisée (p.11) : Classement chipolata aromatisée / saucisse fumée déduit de la mise en page du PDF.
+- Boucherie > Marinades ELO (p.19) : Le champ notes indique les ingrédients caractéristiques. Certaines références sont dupliquées dans le catalogue (Mojito/Moutarde, Provençale/Piri-piri).
+- Boucherie > Marinades (gamme PRA) (p.22) : Nom de la gamme tronqué dans le PDF ; référence en PRA.
+- Boucherie > Marinades (autres gammes) (p.23)
+- Boucherie > Escargots (p.29)
+- Emballages plastique – utilisation chaude > Selfipack (chaud) (p.46)
+- Emballages plastique – utilisation chaude > Cookipack (p.49)
+- Emballages plastique – utilisation chaude > Prestipack (p.51)
+- Emballages plastique – utilisation chaude > Archipack (p.51)
+- Emballages plastique – utilisation chaude > Pratipack (p.52)
+- Emballages – autres gammes > Barquettes CPET (p.55)
+- Emballages – autres gammes > Caissipack (p.56)
+- Emballages – autres gammes > Pots à sauces et à coulis (p.56)
+- Emballages – autres gammes > Boîtes à pizza (p.57)
+- Emballages – autres gammes > Verrines (p.58)
+- Emballages biosourcés > Vision + (p.61)
+- Emballages aluminium > Barquettes operculables (BO) (p.65)
+- Emballages aluminium > Plats gastronomes (PG) (p.67) : La hauteur 322x262x50 du PG-3000 est écrite « 500 » dans le PDF (coquille probable).
+- Emballages aluminium > Ramequins alu (p.69)
+- Emballages aluminium > Tartelettes alu (p.69) : 5 références pour 5 contenances ; l'association volume/référence est à vérifier.
+- Emballages carton > Plateaux traiteurs (p.73) : Association des couleurs déduite des références ; à vérifier.
+- Emballages carton > Boîtes plateaux traiteur (p.73)
+- Emballages carton > Ronds (p.74)
+- Emballages carton > Sachets (p.75)
+- Sacs plastiques > Sachets à pain tranché (p.81)
+- Sacs kraft > Sacs à fruits et légumes (p.83)
+- Sacs kraft > Sacs à poulet rôti (kraft) (p.83)
+- Sacs kraft > Sacs à saucisson (p.83)
+- Sacs kraft > Sacs à pain (p.85)
+- Vaisselle jetable et arts de la table > Plastipack – assiettes (p.87)
+- Vaisselle jetable et arts de la table > Piques brochette (p.88)
+- Vaisselle jetable et arts de la table > Serviettes, sets de table et nappes (p.90) : Pour les articles signalés dans le catalogue par un pictogramme : commander au minimum 3 semaines à l'avance.
+- Sacs sous vide > Sacs sous vide 90 µ (p.98) : La taille 200x250 apparaît deux fois (SSV-2025) dans le catalogue.
+- Sacs sous vide > Sacs sous vide cuisson non rétractables tubulaires (p.99) : Références identiques à celles des sacs non tubulaires (SSVC-2030, SSVC-3040) dans le catalogue.
+- Sacs sous vide > Sacs sous vide cuisson rétractables renforcés (p.100)
+- Sacs sous vide > Sacs sous vide 90 µ noir/transparent (p.100)
+- Ficelles et filets > Rotifix (p.103)
+- Ficelles et filets > Autres ficelles (p.104)
+- Couteaux > Lames de scie à ruban (p.113) : Le PDF mentionne 2440/20 pour LSR5-2440 ; longueurs en mm supposées.
+- Couteaux > Accessoires de hachoir (p.114)
+- Machines et petits matériels > Bacs gastro inox (p.124)
+- Équipements professionnels > Chaussures de sécurité (p.134) : Association modèle/description déduite de la mise en page ; références non indiquées dans le catalogue.
+- Équipements professionnels > Gants (p.135) : La référence des gants se complète par la taille (ex. GAC-9) : le suffixe est à construire.
+- Matériels > Brosses (p.138) : Écouvillon 50 cm. La référence ICA006-696 est utilisée deux fois dans le catalogue.
+- Produits ménagers > Desty (p.142) : Gamme exacte tronquée dans le PDF.
+- Produits ménagers > Pol Tech (p.144)
+
+## Références présentes plusieurs fois
+- BBF (3 fois)
+- CHAUP (2 fois)
+- COMBSALA-1 (2 fois)
+- COVCOOK-1000 (2 fois)
+- COVCOOK-12502 (2 fois)
+- FUS (3 fois)
+- GBF (4 fois)
+- GIE7365-20J (2 fois)
+- GLNP- (2 fois)
+- GNN- (2 fois)
+- ICA006-696 (2 fois)
+- LELOSSEL-1 (2 fois)
+- MARINADE-ELOMOJ (2 fois)
+- MARINADE-ELOPI (2 fois)
+- MBF (4 fois)
+- MBF15 (3 fois)
+- MC (3 fois)
+- MCNT (2 fois)
+- MP (7 fois)
+- MPST (2 fois)
+- NACP-55288 (2 fois)
+- PC-250BP (2 fois)
+- PC-CP (2 fois)
+- SEFP-1630 (2 fois)
+- SEFP-2413 (2 fois)
+- SFBIO-2000 (2 fois)
+- SSV-2025 (2 fois)
+- SSVC-2030 (2 fois)
+- SUIPC (2 fois)
+- SUIPF (4 fois)
+- VERRINE-600 (2 fois)
+
+## Limites
+- Le PDF ne contient aucun prix ni photo récupérable.
+- Les tableaux multi-colonnes ont été reconstruits depuis une extraction texte ; les cas ambigus sont marqués.
+- Pages 116 à 120 (machines) : seuls les types de machines sont listés, sans référence.
+- Pictogrammes et logos (certification BIO, délais) absents de l'extraction.

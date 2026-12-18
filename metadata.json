@@ -1,0 +1,6 @@
+{
+  "name": "Eloydis — Fournisseur pour les métiers de bouche",
+  "description": "Distributeur familial à Éloyes (Vosges) depuis 2012 : boyaux, épices, marinades, emballages, sacs, couteaux, machines et consommables pour bouchers, charcutiers, traiteurs et restaurateurs. Devis sur demande.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
